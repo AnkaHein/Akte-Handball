@@ -117,7 +117,7 @@ html, body {
 }
 
 /* ---------- Akte ---------- */
-#view-akte, #view-fach, #view-aufgabe {
+#view-akte, #view-fach, #view-aufgabe, #view-lehrkraft {
   background:
     radial-gradient(circle at 20% 0%, #7A4A30 0%, transparent 55%),
     var(--braun);
@@ -382,3 +382,37 @@ html, body {
 @media (max-width: 700px) {
   .btn-back, .btn-speak { width: 64px; height: 64px; font-size: 30px; }
 }
+
+/* ---------- Lehrkraft-Ansicht ---------- */
+.lehrkraft-link {
+  display: block;
+  margin: 10px auto 30px;
+  background: none;
+  border: 0;
+  color: rgba(246,235,217,.35);
+  font: inherit;
+  font-size: 15px;
+  padding: 14px 20px;
+  -webkit-touch-callout: none;
+}
+#lehrkraft-root { max-width: 1000px; margin: 0 auto; padding: 10px 24px 50px; color: var(--creme); }
+.lk-karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.lk-karte { background: var(--papier); color: var(--braun-dunkel); border-radius: 20px; padding: 16px 18px; }
+.lk-karte b { display: block; font-size: 44px; line-height: 1.1; }
+.lk-karte span { font-size: 17px; font-weight: 700; color: var(--braun-hell); }
+#lehrkraft-root h3 { margin: 26px 0 10px; font-size: 26px; color: var(--gelb); }
+.lk-tabelle { width: 100%; border-collapse: collapse; background: var(--papier); color: var(--braun-dunkel); border-radius: 16px; overflow: hidden; font-size: 19px; }
+.lk-tabelle th, .lk-tabelle td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #E6D6BC; }
+.lk-tabelle th { background: #EBD9BC; font-size: 16px; }
+.lk-tabelle td.z, .lk-tabelle th.z { text-align: center; }
+.lk-aktionen { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+.lk-btn {
+  font: inherit; font-weight: 800; font-size: 20px;
+  border: 0; border-radius: 999px; padding: 14px 28px; cursor: pointer;
+  background: var(--creme); color: var(--braun);
+}
+.lk-btn.gefahr { background: #E3B5A6; }
+.lk-hinweis { color: rgba(246,235,217,.75); font-size: 17px; margin-top: 14px; }
+.lk-leer { background: var(--papier); color: var(--braun-hell); border-radius: 18px; padding: 22px; font-size: 22px; font-weight: 700; }
+
+.lk-btn.lk-teilen { background: var(--gelb); color: var(--braun-dunkel); }

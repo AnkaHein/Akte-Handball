@@ -23,6 +23,19 @@ function speichereFortschritt() {
   try { localStorage.setItem(KEY, JSON.stringify(fortschritt)); } catch (e) { /* egal */ }
 }
 
+/* ---------- Protokoll jeder bearbeiteten Aufgabe (für die Lehrkraft-Ansicht) ---------- */
+const LOGKEY = "akteHandball.log.v1";
+function ladeLog() {
+  try {
+    const r = localStorage.getItem(LOGKEY);
+    if (r) return JSON.parse(r);
+  } catch (e) { /* Speicher nicht verfügbar */ }
+  return [];
+}
+function speichereLog(l) {
+  try { localStorage.setItem(LOGKEY, JSON.stringify(l.slice(-1000))); } catch (e) { /* egal */ }
+}
+
 /* ---------- Vorlesen (Sprachausgabe des iPad) ---------- */
 let stimmen = [];
 function ladeStimmen() {
@@ -114,6 +127,18 @@ window.App = {
   markiereErledigt(id) {
     fortschritt.erledigt[id] = true;
     speichereFortschritt();
+  },
+  logAufgabe(eintrag) {
+    const l = ladeLog();
+    l.push(Object.assign({ t: Date.now() }, eintrag));
+    speichereLog(l);
+  },
+  leseLog: ladeLog,
+  loescheAlles() {
+    fortschritt = { erledigt: {} };
+    speichereFortschritt();
+    try { localStorage.removeItem(LOGKEY); } catch (e) { /* egal */ }
+    zeichneSterne();
   }
 };
 

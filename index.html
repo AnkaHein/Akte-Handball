@@ -55,6 +55,7 @@
       <span class="stars" data-stars="mathe"></span>
     </button>
   </div>
+  <button class="lehrkraft-link" id="lehrkraft-btn">Lehrkraft · gedrückt halten</button>
 </main>
 
 <!-- Fach: Liste der Aufträge -->
@@ -75,7 +76,20 @@
   <div id="aufgabe-root"></div>
 </main>
 
+<!-- Lehrkraft-Ansicht -->
+<main id="view-lehrkraft" class="view" aria-label="Lehrkraft-Ansicht">
+  <header class="akte-head">
+    <button class="btn-back" id="back-lehrkraft" aria-label="Zurück">←</button>
+    <div class="akte-title">
+      <span class="akte-label">Nur für Lehrkräfte</span>
+      <h2>Übersicht</h2>
+    </div>
+  </header>
+  <div id="lehrkraft-root"></div>
+</main>
+
 <script src="app.js"></script>
 <script src="mathe.js"></script>
+<script src="lehrkraft.js"></script>
 </body>
 </html>

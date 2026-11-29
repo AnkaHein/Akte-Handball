@@ -136,6 +136,8 @@
            ". Schreibe auf dein Blatt und gib das Ergebnis ein.";
   }
 
+  function aufgabeKurz(t) { return t.a + (t.op === "+" ? " + " : " − ") + t.b; }
+
   function laenge(n) { return String(n).length; }
 
   function ziffer(zahl, p) {
@@ -230,6 +232,7 @@
     }
 
     if (Number(eingabe) === t.ergebnis) {
+      App.logAufgabe({ id: st.auftrag.id, aufgabe: aufgabeKurz(t), ergebnis: t.ergebnis, fehler: st.fehler, geloest: true });
       st.gesperrt = "richtig";
       zeichne();
       zeigeWeiter();
@@ -242,6 +245,7 @@
     st.aktiv = 0;
 
     if (st.fehler >= 3) {
+      App.logAufgabe({ id: st.auftrag.id, aufgabe: aufgabeKurz(t), ergebnis: t.ergebnis, fehler: 3, geloest: false });
       // Lösung zeigen, ohne Druck
       const s = String(t.ergebnis);
       for (let p = 0; p < len; p++) st.eingaben[p] = s[s.length - 1 - p];
