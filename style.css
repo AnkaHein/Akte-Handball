@@ -416,3 +416,69 @@ html, body {
 .lk-leer { background: var(--papier); color: var(--braun-hell); border-radius: 18px; padding: 22px; font-size: 22px; font-weight: 700; }
 
 .lk-btn.lk-teilen { background: var(--gelb); color: var(--braun-dunkel); }
+
+/* ---------- Übungen (Englisch, Deutsch) ---------- */
+.uebung { max-width: 1000px; margin: 0 auto; padding: 10px 24px 50px; text-align: center; }
+.kontext {
+  background: var(--papier); color: var(--braun-dunkel);
+  border-radius: var(--radius); padding: 22px 28px; margin: 10px auto 18px;
+  font-size: clamp(28px, 4vw, 40px); line-height: 1.4; font-weight: 700; text-align: left;
+  box-shadow: 0 6px 0 rgba(0,0,0,.3);
+}
+.frage { color: var(--creme); font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin: 14px 0 12px; }
+.gross-emoji { font-size: clamp(110px, 16vw, 170px); line-height: 1.1; }
+.gross-wort { color: var(--creme); font-size: clamp(60px, 9vw, 96px); font-weight: 900; margin: 4px 0; }
+.gross-zahl { color: var(--creme); font-size: clamp(120px, 18vw, 190px); font-weight: 900; line-height: 1.05; }
+.farbkreis { width: clamp(140px, 22vw, 200px); aspect-ratio: 1; border-radius: 50%; margin: 6px auto; border: 6px solid var(--creme); box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.baelle { font-size: clamp(44px, 6.5vw, 64px); line-height: 1.25; letter-spacing: .08em; max-width: 780px; margin: 6px auto; }
+.laut {
+  font: inherit; border: 0; cursor: pointer; border-radius: 50%;
+  width: 150px; height: 150px; font-size: 76px;
+  background: var(--gelb); box-shadow: 0 7px 0 #B58F06, 0 14px 26px rgba(0,0,0,.35);
+  margin: 6px 0; touch-action: manipulation;
+}
+.laut:active { transform: translateY(6px); box-shadow: 0 1px 0 #B58F06; }
+.laut.klein { width: 84px; height: 84px; font-size: 42px; display: block; margin: 8px auto; }
+
+.optionen { display: grid; gap: 16px; margin: 18px auto 6px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.optionen.n4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.opt {
+  font: inherit; font-weight: 900; cursor: pointer; border: 0;
+  border-radius: 26px; min-height: 130px; padding: 14px 18px;
+  background: var(--creme); color: var(--braun);
+  font-size: clamp(34px, 4.8vw, 52px);
+  box-shadow: 0 7px 0 rgba(0,0,0,.35); touch-action: manipulation;
+  display: grid; place-items: center;
+}
+.opt:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.opt-emoji { font-size: 86px; }
+.opt-zahl { font-size: 70px; }
+.opt-kreis { display: block; width: 98px; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--braun); }
+.opt.richtig { background: #CDEBC8; box-shadow: 0 0 0 6px #3E8E41, 0 7px 0 rgba(0,0,0,.35); }
+.opt.falsch { background: #D9C7AE; opacity: .45; }
+.opt.tipp, .token.tipp { animation: leuchten .9s ease-in-out infinite; }
+@keyframes leuchten {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(244,194,13,.45), 0 7px 0 rgba(0,0,0,.35); }
+  50% { box-shadow: 0 0 0 12px rgba(244,194,13,.9), 0 7px 0 rgba(0,0,0,.35); }
+}
+
+.slots { display: flex; justify-content: center; gap: 12px; margin: 16px 0 10px; flex-wrap: wrap; }
+.slot {
+  min-width: 84px; height: 104px; padding: 0 12px;
+  border: 4px dashed var(--braun-hell); border-radius: 18px;
+  background: #fff; color: var(--braun-dunkel);
+  display: grid; place-items: center;
+  font-size: 56px; font-weight: 900;
+}
+.slot.gefuellt { border-style: solid; border-color: var(--braun); }
+.slot.richtig { background: #CDEBC8; border-color: #3E8E41; }
+.slot.loesung { background: #FFF3C4; border-color: var(--gelb); }
+.tokens { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.token {
+  font: inherit; font-weight: 900; font-size: 56px; cursor: pointer;
+  min-width: 96px; height: 112px; padding: 0 20px; border: 0; border-radius: 22px;
+  background: var(--creme); color: var(--braun);
+  box-shadow: 0 7px 0 rgba(0,0,0,.35); touch-action: manipulation;
+}
+.token:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.token.benutzt { opacity: .25; box-shadow: none; }
