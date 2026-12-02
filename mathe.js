@@ -1,43 +1,83 @@
 "use strict";
 
-/* Mathe: schriftlich untereinander, Zahlenraum bis 1000.
+/* Mathe: schriftlich untereinander, Zahlenraum bis 1000 bzw. 10 000.
    Ben rechnet auf einem Blatt und gibt das Ergebnis ein.
-   Stufe 1: Plus ohne Übertrag, Minus ohne Entbündeln. */
+   Stufe 1: ohne Übertrag / Entbündeln. Stufe 2+: mit Übertrag / Entbündeln. */
 (function () {
   const ANZAHL = 6;
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const NAMEN = ["Einer", "Zehner", "Hunderter", "Tausender"];
 
-  // Schwierigkeit pro Aufgabe: [Stellen erste Zahl, Stellen zweite Zahl]
+  // Stufe 1 (ohne Übertrag): [Stellen erste Zahl, Stellen zweite Zahl]
   const STUFEN = [[2, 1], [2, 2], [3, 2], [3, 2], [3, 3], [3, 3]];
+  // Stufe 2+ (mit Übertrag/Entbündeln): {na, nb, c = mindestens so viele Übertragsstellen}
+  const SPEC3 = [{na:2,nb:1,c:1},{na:2,nb:2,c:1},{na:3,nb:2,c:1},{na:3,nb:2,c:2},{na:3,nb:3,c:1},{na:3,nb:3,c:2}];
+  const SPEC4 = [{na:3,nb:2,c:1},{na:3,nb:3,c:1},{na:4,nb:2,c:1},{na:4,nb:3,c:1},{na:4,nb:3,c:2},{na:4,nb:4,c:2}];
 
-  const wert = st => st[0] + st[1] * 10 + st[2] * 100;
+  const wert = st => st[0] + st[1] * 10 + st[2] * 100 + (st[3] || 0) * 1000;
+  const ziffern = (n, len) => { const r = []; for (let p = 0; p < len; p++) r.push(Math.floor(n / Math.pow(10, p)) % 10); return r; };
 
-  function genPlus(i) {
-    const [na, nb] = STUFEN[i];
-    const a = [0, 0, 0], b = [0, 0, 0];
-    for (let p = na - 1; p >= 0; p--) {
-      const hatB = p < nb;
-      const bFuehrend = hatB && p === nb - 1;
-      a[p] = rnd(p === na - 1 ? 1 : 0, bFuehrend ? 8 : 9);
-      if (hatB) b[p] = rnd(bFuehrend ? 1 : 0, 9 - a[p]);
+  // Anzahl der Übertragsstellen bei Plus
+  function uebertraegePlus(a, b, N) {
+    const x = ziffern(a, N), y = ziffern(b, N); let c = 0, n = 0;
+    for (let p = 0; p < N; p++) { const s = x[p] + y[p] + c; c = s >= 10 ? 1 : 0; n += c; }
+    return n;
+  }
+  // Anzahl der Entbündelungen bei Minus
+  function entbuendelungen(a, b, N) {
+    const x = ziffern(a, N), y = ziffern(b, N); let br = 0, n = 0;
+    for (let p = 0; p < N; p++) { const d = x[p] - y[p] - br; br = d < 0 ? 1 : 0; n += br; }
+    return n;
+  }
+  const zufallZahl = n => rnd(Math.pow(10, n - 1), Math.pow(10, n) - 1);
+
+  function genPlus(i, auftrag) {
+    const N = auftrag.stellen || 3;
+    if (!auftrag.uebertrag) {
+      const [na, nb] = STUFEN[i];
+      const a = [0, 0, 0], b = [0, 0, 0];
+      for (let p = na - 1; p >= 0; p--) {
+        const hatB = p < nb, bF = hatB && p === nb - 1;
+        a[p] = rnd(p === na - 1 ? 1 : 0, bF ? 8 : 9);
+        if (hatB) b[p] = rnd(bF ? 1 : 0, 9 - a[p]);
+      }
+      const A = wert(a), B = wert(b);
+      return { op: "+", a: A, b: B, ergebnis: A + B };
     }
-    const A = wert(a), B = wert(b);
-    return { op: "+", a: A, b: B, ergebnis: A + B, aSt: a, bSt: b };
+    const sp = (N === 4 ? SPEC4 : SPEC3)[i];
+    for (let k = 0; k < 5000; k++) {
+      const A = zufallZahl(sp.na), B = zufallZahl(sp.nb);
+      if (A + B >= Math.pow(10, N)) continue;
+      if (uebertraegePlus(A, B, N) >= sp.c) return { op: "+", a: A, b: B, ergebnis: A + B };
+    }
+    return { op: "+", a: 58, b: 27, ergebnis: 85 };
   }
 
-  function genMinus(i) {
-    const [na, nb] = STUFEN[i];
-    const a = [0, 0, 0], b = [0, 0, 0];
-    for (let p = na - 1; p >= 0; p--) {
-      const hatB = p < nb;
-      const bFuehrend = hatB && p === nb - 1;
-      let aMin = p === na - 1 ? 1 : 0;
-      if (bFuehrend) aMin = Math.max(aMin, 1);
-      a[p] = rnd(aMin, 9);
-      if (hatB) b[p] = rnd(bFuehrend ? 1 : 0, a[p]);
+  function genMinus(i, auftrag) {
+    const N = auftrag.stellen || 3;
+    if (!auftrag.uebertrag) {
+      const [na, nb] = STUFEN[i];
+      const a = [0, 0, 0], b = [0, 0, 0];
+      for (let p = na - 1; p >= 0; p--) {
+        const hatB = p < nb, bF = hatB && p === nb - 1;
+        let aMin = p === na - 1 ? 1 : 0;
+        if (bF) aMin = Math.max(aMin, 1);
+        a[p] = rnd(aMin, 9);
+        if (hatB) b[p] = rnd(bF ? 1 : 0, a[p]);
+      }
+      const A = wert(a), B = wert(b);
+      return { op: "-", a: A, b: B, ergebnis: A - B };
     }
-    const A = wert(a), B = wert(b);
-    return { op: "-", a: A, b: B, ergebnis: A - B, aSt: a, bSt: b };
+    const sp = (N === 4 ? SPEC4 : SPEC3)[i];
+    for (let k = 0; k < 8000; k++) {
+      const A = zufallZahl(sp.na), B = zufallZahl(sp.nb);
+      if (B >= A) continue;
+      // keine Null in den inneren Stellen der ersten Zahl (kein Entbündeln über Null)
+      const x = ziffern(A, sp.na);
+      if (x.slice(1).some(d => d === 0)) continue;
+      if (entbuendelungen(A, B, N) >= sp.c) return { op: "-", a: A, b: B, ergebnis: A - B };
+    }
+    return { op: "-", a: 82, b: 47, ergebnis: 35 };
   }
 
   // Reihenfolge von Plus und Minus: unregelmäßig, nicht streng abwechselnd
@@ -53,7 +93,8 @@
     return ops;
   }
 
-  function erzeugeAufgaben(modus) {
+  function erzeugeAufgaben(modus, auftrag) {
+    auftrag = auftrag || { stellen: 3, uebertrag: false };
     const ops = modus === "plus" ? Array(ANZAHL).fill("+")
               : modus === "minus" ? Array(ANZAHL).fill("-")
               : mischeOps();
@@ -61,7 +102,7 @@
     return ops.map((op, i) => {
       let t, versuche = 0;
       do {
-        t = op === "+" ? genPlus(i) : genMinus(i);
+        t = op === "+" ? genPlus(i, auftrag) : genMinus(i, auftrag);
         versuche++;
       } while ((t.ergebnis < 1 || gesehen.has(t.a + op + t.b)) && versuche < 50);
       gesehen.add(t.a + op + t.b);
@@ -75,13 +116,14 @@
   function start(auftrag) {
     st = {
       auftrag,
-      aufgaben: erzeugeAufgaben(auftrag.modus),
+      aufgaben: erzeugeAufgaben(auftrag.modus, auftrag),
       idx: 0,
       fehler: 0,
       eingaben: {},
       aktiv: 0,
       gesperrt: false,
-      hilfe: false
+      hilfe: false,
+      hilfeCol: 0
     };
     baueGeruest();
     zeichne();
@@ -145,10 +187,12 @@
     return p < s.length ? s[s.length - 1 - p] : "";
   }
 
+  const spalten = () => st.auftrag.stellen || 3;
+
   function zeile(zahl, op, hl) {
     let h = '<div class="zeile"><span class="op">' + op + '</span>';
-    for (let p = 2; p >= 0; p--) {
-      h += '<span class="zelle' + (hl && p === 0 ? " hl" : "") + '">' + ziffer(zahl, p) + '</span>';
+    for (let p = spalten() - 1; p >= 0; p--) {
+      h += '<span class="zelle' + (hl && p === st.hilfeCol ? " hl" : "") + '">' + ziffer(zahl, p) + '</span>';
     }
     return h + '</div>';
   }
@@ -165,12 +209,14 @@
     el("m-punkte").innerHTML = pk;
 
     // Rechenzettel
-    let z = '<div class="stellen"><span></span><span>H</span><span>Z</span><span>E</span></div>';
+    const kopf = spalten() === 4 ? ["T", "H", "Z", "E"] : ["H", "Z", "E"];
+    el("m-zettel").style.setProperty("--cols", spalten());
+    let z = '<div class="stellen"><span></span>' + kopf.map(k => "<span>" + k + "</span>").join("") + '</div>';
     z += zeile(t.a, "", st.hilfe);
     z += zeile(t.b, t.op === "+" ? "+" : "−", st.hilfe);
     z += '<div class="strich"></div>';
     z += '<div class="zeile ergebnis"><span class="op">=</span>';
-    for (let p = 2; p >= 0; p--) {
+    for (let p = spalten() - 1; p >= 0; p--) {
       if (p < len) {
         const v = st.eingaben[p];
         const kl = "box" + (st.aktiv === p && !st.gesperrt ? " aktiv" : "") +
@@ -218,6 +264,52 @@
     zeichne();
   }
 
+  // Tipp: die Spalte, in der es schwierig wird (Übertrag / Entbündeln), sonst die erste Spalte mit Zahl
+  function tippFuer(t) {
+    const N = spalten();
+    const x = [], y = [];
+    for (let p = 0; p < N; p++) { x.push(Math.floor(t.a / Math.pow(10, p)) % 10); y.push(Math.floor(t.b / Math.pow(10, p)) % 10); }
+    let c = 0, wahl = -1, info = null;
+    for (let p = 0; p < N; p++) {
+      const v = t.op === "+" ? x[p] + y[p] + c : x[p] - y[p] - c;
+      const schwer = t.op === "+" ? v >= 10 : v < 0;
+      if (schwer && wahl < 0) { wahl = p; info = { v, c }; }
+      c = schwer ? 1 : 0;
+    }
+    if (wahl < 0) {
+      wahl = y.findIndex(d => d > 0);
+      if (wahl < 0) wahl = 0;
+      info = { v: t.op === "+" ? x[wahl] + y[wahl] : x[wahl] - y[wahl], c: 0 };
+      // Übertrag aus Spalten davor kann es hier nicht geben (sonst wäre schwer)
+    }
+    // Übertrag in diese Spalte hinein (nur wenn die Spalte davor schwer war) – für den Text
+    let cin = 0;
+    if (wahl > 0) {
+      const pv = wahl - 1; let cc = 0;
+      for (let p = 0; p <= pv; p++) {
+        const v = t.op === "+" ? x[p] + y[p] + cc : x[p] - y[p] - cc;
+        cc = (t.op === "+" ? v >= 10 : v < 0) ? 1 : 0;
+      }
+      cin = cc;
+    }
+    const sym = t.op === "+" ? "+" : "−";
+    const wort = t.op === "+" ? "plus" : "minus";
+    const a = x[wahl], b = y[wahl];
+    let text = "Fange bei den " + NAMEN[0] + " an: ", sprich;
+    text = (wahl === 0 ? "Fange bei den Einern an: " : "Schau auf die " + NAMEN[wahl] + ": ");
+    sprich = text;
+    text += a + " " + sym + " " + b + (cin ? " " + sym + " 1" : "");
+    sprich += a + " " + wort + " " + b + (cin ? " " + wort + " 1" : "");
+    if (t.op === "+" && info.v >= 10) {
+      text += " = " + info.v + ". Schreibe " + (info.v - 10) + ", merke dir 1.";
+      sprich += " ergibt " + info.v + ". Schreibe " + (info.v - 10) + ", merke dir 1.";
+    } else if (t.op === "-" && info.v < 0) {
+      text += " geht nicht. Nimm 10 dazu: " + (a + 10) + " − " + (b + cin) + " = " + (info.v + 10) + ".";
+      sprich += " geht nicht. Nimm zehn dazu. " + (a + 10) + " minus " + (b + cin) + " ergibt " + (info.v + 10) + ".";
+    }
+    return { col: wahl, text, sprich };
+  }
+
   function pruefe() {
     if (st.gesperrt) return;
     const t = st.aufgaben[st.idx];
@@ -258,11 +350,10 @@
 
     if (st.fehler === 2) {
       st.hilfe = true;
-      const aE = t.aSt[0], bE = t.bSt[0];
-      const tipp = "Fange bei den Einern an: " + aE + (t.op === "+" ? " + " : " − ") + bE;
+      const h = tippFuer(t);
+      st.hilfeCol = h.col;
       zeichne();
-      meldung("Tipp: " + tipp, "tipp",
-        "Tipp: Fange bei den Einern an. " + aE + (t.op === "+" ? " plus " : " minus ") + bE);
+      meldung("Tipp: " + h.text, "tipp", "Tipp: " + h.sprich);
       return;
     }
 
@@ -289,6 +380,7 @@
     st.aktiv = 0;
     st.gesperrt = false;
     st.hilfe = false;
+    st.hilfeCol = 0;
     el("m-tastatur").hidden = false;
     el("m-weiter").hidden = true;
     meldung("", "");
@@ -312,10 +404,14 @@
   const defs = [
     { id: "mathe-1", modus: "plus",  icon: "➕", titel: "Tore zählen",   untertitel: "Plus rechnen" },
     { id: "mathe-2", modus: "minus", icon: "➖", titel: "Tore abziehen", untertitel: "Minus rechnen" },
-    { id: "mathe-3", modus: "mix",   icon: "🎯", titel: "Torwand-Mix",   untertitel: "Plus und Minus gemischt" }
+    { id: "mathe-3", modus: "mix",   icon: "🎯", titel: "Torwand-Mix",   untertitel: "Plus und Minus gemischt" },
+    { id: "mathe-4", modus: "plus",  icon: "🔟", titel: "Tore zählen 2",   untertitel: "Plus mit Übertrag", uebertrag: true, stellen: 3 },
+    { id: "mathe-5", modus: "minus", icon: "🥅", titel: "Tore abziehen 2", untertitel: "Minus mit Entbündeln", uebertrag: true, stellen: 3 },
+    { id: "mathe-6", modus: "mix",   icon: "🏆", titel: "Torwand-Mix 2",   untertitel: "Plus und Minus mit Übertrag", uebertrag: true, stellen: 3 },
+    { id: "mathe-7", modus: "mix",   icon: "🏅", titel: "Große Torwand",   untertitel: "Bis 10 000, mit Übertrag", uebertrag: true, stellen: 4 }
   ];
   window.AUFTRAEGE.mathe = defs.map(d => Object.assign({}, d, { start: () => start(d) }));
 
   // Für Tests im Browser
-  window.__mathe = { erzeugeAufgaben };
+  window.__mathe = { erzeugeAufgaben, defs };
 })();

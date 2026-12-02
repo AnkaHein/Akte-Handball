@@ -278,7 +278,7 @@ html, body {
 }
 .stellen, .zeile {
   display: grid;
-  grid-template-columns: calc(var(--zelle) * .6) repeat(3, var(--zelle));
+  grid-template-columns: calc(var(--zelle) * .6) repeat(var(--cols, 3), var(--zelle));
   align-items: center;
 }
 .stellen span {
@@ -482,3 +482,5 @@ html, body {
 }
 .token:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .token.benutzt { opacity: .25; box-shadow: none; }
+
+.zettel[style*="--cols: 4"] { --zelle: clamp(60px, 10vw, 92px); }
